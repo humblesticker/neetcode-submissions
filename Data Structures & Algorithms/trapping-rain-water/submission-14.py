@@ -1,0 +1,36 @@
+class Solution:
+    def trap(self, height: List[int]) -> int:
+        def trapped(s, e, h):
+            return (e - s - 1) * h - sum(height[s+1:e])
+            
+        stack, water, H = [ 0 ], 0, len(height)
+        for i in range(1, H): 
+            pi = stack[0]
+            while stack and height[i] >= height[stack[-1]]: 
+                stack.pop()
+
+            # new peak, add left trapped
+            if not stack: water += trapped(pi, i, height[pi])
+            stack.append(i)
+             
+        # calculate trapped right side from stack
+        N = len(stack)
+        for i in range(N-1):
+            water += trapped(stack[i], stack[i+1], height[stack[i+1]])
+
+        return water
+"""
+check
+[0,2,0,3,1,0,1,3,2,1]
+stack: [3,6]
+i, water
+1, 0
+3, 2
+4, 2
+6, 2
+7, 
+
+maintain 
+left (up) | right (down stack)
+left set and for right, you need a stack and keep invariant true
+"""
